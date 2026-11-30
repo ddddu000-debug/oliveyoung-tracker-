@@ -1,0 +1,57 @@
+name: 대시보드 페이지만 다시 생성
+
+# 수집 없이, DB에 쌓인 데이터로 사이트 페이지만 다시 만들어 배포한다.
+# 디자인·화면 코드를 바꾼 뒤 다음 날 수집을 기다리지 않고 바로 반영할 때 Actions 탭에서 수동 실행.
+# (국내 index.html·data.html + 무신사·글로벌 musinsa.html·global.html)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            multi/package-lock.json
+
+      - name: 패키지 설치
+        run: |
+          npm install
+          (cd multi && npm ci)
+
+      - name: 국내 대시보드 · Raw 데이터 페이지 생성
+        run: |
+          mkdir -p docs
+          node src/report.js
+        env:
+          DASHBOARD_PATH: ./docs/index.html
+          DATA_PAGE_PATH: ./docs/data.html
+
+      - name: 무신사 · 글로벌 페이지 생성
+        working-directory: multi
+        run: node src/report.js --out=../docs
+
+      - name: GitHub Pages 배포
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          publish_branch: gh-pages
+          keep_files: true

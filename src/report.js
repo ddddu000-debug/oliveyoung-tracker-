@@ -293,203 +293,285 @@ function buildHtml(D) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>올리브영 랭킹 대시보드</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--hd:#0F3D2A;--pri:#1F6F4A;--lime:#C6E86B;--ink:#14201A;--ink2:#4A5650;--ink3:#6B756F;
+  --line:#E4E8E3;--line2:#EEF1ED;--bg:#F5F6F3;--sub:#F7F8F6;--chip:#F1F3EF;--sale:#D93F26;--down:#2F6FDB;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f4f6f9;color:#333;}
-header{background:linear-gradient(135deg,#1b4332,#40916c);color:#fff;padding:20px 28px;}
-header h1{font-size:20px;font-weight:700;}
-header p{font-size:12px;opacity:.8;margin-top:3px;}
-.wrap{max-width:1280px;margin:0 auto;padding:20px 16px;}
+body{font-family:'Inter','Noto Sans KR','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;}
+td,.num{font-variant-numeric:tabular-nums;}
+a{color:var(--pri);}
+
+/* 헤더 */
+header{background:var(--hd);color:#fff;}
+.hd-in{max-width:1360px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.hd-brand{display:flex;align-items:center;gap:14px;}
+.hd-logo{width:40px;height:40px;border-radius:12px;background:var(--lime);display:flex;align-items:center;justify-content:center;flex:none;}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.02em;}
+.hd-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#B9CFC3;margin-top:4px;}
+.hd-meta b{color:#fff;font-weight:600;}
+.hd-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.seg{display:flex;padding:4px;border-radius:12px;background:rgba(255,255,255,.08);gap:2px;}
+.seg a{padding:8px 14px;border-radius:9px;color:#DCE8E1;font-size:13px;text-decoration:none;white-space:nowrap;}
+.seg a.on{background:#fff;color:var(--hd);font-weight:700;}
+.seg a:hover:not(.on){color:#fff;}
+.hd-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);
+  color:#fff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;}
 
 /* 카테고리 탭 */
-.cat-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
-.cat-tab{padding:8px 22px;border-radius:20px;border:2px solid #ddd;background:#fff;
-  font-size:14px;font-weight:600;cursor:pointer;transition:.2s;}
-.cat-tab.active{background:#40916c;color:#fff;border-color:#40916c;}
-.cat-tab:hover:not(.active){border-color:#40916c;color:#40916c;}
+.tabbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100;}
+.cat-tabs{max-width:1360px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:16px 12px 14px;font:inherit;
+  font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap;}
+.cat-tab.active{color:var(--hd);font-weight:800;border-bottom-color:var(--hd);}
+.cat-tab:hover:not(.active){color:var(--ink);}
+.tab-sep{width:1px;height:20px;background:var(--line);margin:0 8px;flex:none;}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 32px 48px;}
 
 /* 카드 */
-.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:18px;}
-.card h2{font-size:14px;font-weight:700;color:#1b4332;margin-bottom:14px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:20px;}
+.card h2{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:16px;letter-spacing:-.01em;}
+.card h2 .sub{font-weight:400;font-size:12.5px;color:var(--ink3);margin-left:6px;letter-spacing:0;}
+.card.flush{padding:0;overflow:hidden;}
+.card.flush > h2{padding:20px 24px 0;margin-bottom:14px;}
 /* TOP10/100 토글: 11위 이후 행은 기본 숨김(전체 탭=TOP10), 개별 카테고리 탭에서만 표시(TOP100) */
 tr.rank-rest{display:none;}
 body.show-rest tr.rank-rest{display:table-row;}
+
+/* 오늘의 변화 요약 */
+.sec-h{display:flex;align-items:baseline;gap:8px;margin:4px 2px 10px;font-size:15px;font-weight:800;}
+.sec-h span{font-weight:500;font-size:13px;color:var(--ink3);}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px;}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;}
+.kpi-l{font-size:13px;font-weight:600;color:var(--ink2);}
+.kpi-v{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;}
+.kpi-v small{font-size:14px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0;}
+.kpi-v.up{color:var(--sale);}
+.kpi-s{font-size:12.5px;color:var(--ink3);border-top:1px solid var(--line2);padding-top:8px;}
+
 /* 이벤트 이력 */
-.ev-summary{display:flex;flex-wrap:wrap;gap:10px;}
-.ev-stat{display:inline-flex;align-items:center;gap:6px;background:#f4f6f9;border-radius:20px;
-  padding:7px 14px;font-size:13px;font-weight:600;color:#444;}
-.ev-stat b{color:#40916c;font-weight:800;font-size:15px;}
-.ev-otuk{background:#fff1ec;color:#e65100;}.ev-otuk b{color:#e65100;}
-.ev-olyoung{background:#fff8e1;color:#f9a825;}.ev-olyoung b{color:#f9a825;}
-.ev-collab{background:#f3e5f5;color:#8e24aa;}.ev-collab b{color:#8e24aa;}
-.ev-model{background:#e3f2fd;color:#1565c0;}.ev-model b{color:#1565c0;}
-.ev-summary-row{cursor:pointer;padding:10px 14px;background:#f8f9fa;border:1px solid #e5e7eb;border-radius:8px;
-  list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#1b4332;}
-/* 키워드 인사이트: 월 선택 바 */
-.kw-month-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:12px;
-  padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:18px;font-weight:700;color:#1b4332;font-size:14px;}
-.kw-month-bar select{padding:6px 12px;border-radius:8px;border:1.5px solid #b7e4c7;background:#f6fbf8;
-  font-size:13px;font-weight:600;color:#1b4332;cursor:pointer;}
-.kw-month-bar .kw-hint{font-weight:400;font-size:12px;color:#888;margin-left:auto;}
-/* 키워드 인사이트: 유형별 컬럼 + 칩 */
-.kw-types{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
-@media(max-width:700px){.kw-types{grid-template-columns:1fr 1fr;}}
-.kw-type-h{font-size:12px;font-weight:800;padding-bottom:5px;margin-bottom:9px;border-bottom:2px solid;}
-.kw-t-prod{color:#2d6a4f;border-color:#95d5b2;}
-.kw-t-ingr{color:#1565c0;border-color:#90caf9;}
-.kw-t-effi{color:#c2185b;border-color:#f48fb1;}
-.kw-t-mkt {color:#e65100;border-color:#ffcc80;}
-.kw-chip{display:inline-block;background:#f4f6f9;border-radius:14px;padding:4px 10px;margin:0 5px 6px 0;font-size:12px;color:#333;}
-.kw-chip b{margin-left:5px;color:#40916c;font-weight:700;}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.ev-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.ev-stat{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:16px 18px;}
+.ev-stat b{font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.ev-stat .ev-u{font-size:12.5px;color:var(--ink3);}
+.ev-lbl{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:6px;}
+.ev-otuk .ev-lbl{background:#FFEDE3;color:#C2410C;}
+.ev-olyoung .ev-lbl{background:#FFF3CC;color:#7A5600;}
+.ev-collab .ev-lbl{background:#F0EAFF;color:#5B33B0;}
+.ev-model .ev-lbl{background:#E6EFFF;color:#1D55B0;}
+.ev-summary-row{cursor:pointer;padding:12px 16px;background:var(--sub);border:1px solid var(--line);border-radius:10px;
+  list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--ink);font-size:14px;}
+.ev-summary-row::-webkit-details-marker{display:none;}
+details[open] > .ev-summary-row{background:#fff;}
+
+/* 키워드 인사이트 */
+.kw-month-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 2px 12px;font-size:13px;color:var(--ink2);font-weight:600;}
+.kw-month-bar b{font-size:15px;font-weight:800;color:var(--ink);margin-right:4px;}
+.kw-month-bar select{padding:7px 10px;border-radius:8px;border:1px solid #D5DBD4;background:#fff;
+  font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;}
+.kw-month-bar .kw-hint{font-weight:400;font-size:12.5px;color:var(--ink3);margin-left:auto;}
+.kw-types{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+@media(max-width:900px){.kw-types{grid-template-columns:1fr 1fr;gap:18px;}}
+.kw-type-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;}
+.kw-type-h::before{content:'';width:8px;height:8px;border-radius:3px;background:currentColor;}
+.kw-t-prod{color:#1F6F4A;}.kw-t-ingr{color:#2F6FDB;}.kw-t-effi{color:#BE185D;}.kw-t-mkt{color:#C2410C;}
+.kw-type-h span{color:var(--ink);}
+.kw-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:5px 11px;
+  margin:0 6px 6px 0;font-size:13px;color:var(--ink);white-space:nowrap;}
+.kw-chip b{font-weight:800;font-variant-numeric:tabular-nums;}
+.kw-prod .kw-chip b{color:#1F6F4A;}.kw-ingr .kw-chip b{color:#2F6FDB;}.kw-effi .kw-chip b{color:#BE185D;}.kw-mkt .kw-chip b{color:#C2410C;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
 .full{grid-column:1/-1;}
 
 /* 통계 박스 */
-.stat{text-align:center;padding:14px;border-radius:10px;}
+.stat{text-align:center;padding:14px;border-radius:12px;}
 .stat .n{font-size:28px;font-weight:800;}
-.stat .l{font-size:12px;color:#666;margin-top:3px;}
-.s-green{background:#e8f5e9;color:#1b4332;}
-.s-blue{background:#e3f2fd;color:#1565c0;}
-.s-orange{background:#fff3e0;color:#e65100;}
-.s-pink{background:#fce4ec;color:#880e4f;}
+.stat .l{font-size:12px;color:var(--ink2);margin-top:3px;}
+.s-green{background:#E5F3EA;color:var(--hd);}
+.s-blue{background:#E6EFFF;color:#1D55B0;}
+.s-orange{background:#FFEDE3;color:#C2410C;}
+.s-pink{background:#FCE7F0;color:#A3174F;}
 
 /* 오특 배너 */
-.otuk-banner{background:linear-gradient(135deg,#ff6b35,#f7c59f);color:#fff;
-  border-radius:12px;padding:14px 20px;margin-bottom:18px;display:flex;align-items:center;gap:12px;}
-.otuk-banner .ico{font-size:28px;}
-.otuk-banner h3{font-size:15px;font-weight:700;}
-.otuk-banner p{font-size:12px;opacity:.9;}
+.otuk-banner{background:#FFEDE3;color:#7C2D12;border-radius:14px;padding:14px 20px;margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.otuk-banner .ico{font-size:24px;}
+.otuk-banner h3{font-size:15px;font-weight:800;}
+.otuk-banner p{font-size:12.5px;}
 
 /* 테이블 */
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th{background:#f0f7f4;padding:7px 10px;text-align:left;font-size:12px;color:#555;border-bottom:2px solid #dde9e5;}
-td{padding:7px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{background:var(--sub);padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:var(--ink3);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:middle;}
 tr:last-child td{border-bottom:none;}
-tr:hover td{background:#f9fdf9;}
-.rb{display:inline-flex;align-items:center;justify-content:center;
-  width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;}
-.r1{background:#FFD700;color:#333;}.r2{background:#C0C0C0;color:#333;}
-.r3{background:#CD7F32;color:#fff;}.rn{background:#e8f5e9;color:#1b4332;}
-.up{color:#e74c3c;font-weight:700;}.dn{color:#3498db;font-weight:700;}
-.tag{display:inline-block;padding:1px 6px;border-radius:8px;font-size:11px;margin:1px;}
-.t-sale{background:#ffe0e0;color:#c0392b;}.t-coupon{background:#fff3cd;color:#856404;}
-.t-otuk{background:#ff6b35;color:#fff;font-weight:700;}
-.t-other{background:#e8eaf6;color:#3949ab;}
-.price-dn{color:#e74c3c;}.price-up{color:#3498db;}
-.otuk-dot{display:inline-block;width:8px;height:8px;background:#ff6b35;border-radius:50%;margin-right:4px;}
-.t-first{background:#e3f2fd;color:#1565c0;font-weight:700;}
-.t-exit{background:#fce4ec;color:#c62828;}
+tbody tr:hover td{background:#F7FAF6;}
+.rb{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;
+  font-size:13px;font-weight:800;background:var(--chip);color:var(--ink2);font-variant-numeric:tabular-nums;}
+.r1,.r2,.r3{background:var(--hd);color:#fff;}
+.up{color:var(--sale);font-weight:700;}.dn{color:var(--down);font-weight:700;}
+.tag{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;
+  margin:1px 3px 1px 0;border:1px solid #D5DBD4;color:var(--ink2);background:#fff;}
+.t-sale{color:var(--sale);border-color:#F2B8AC;}
+.t-coupon{color:#7A5600;border-color:#EBCB72;}
+.t-otuk{background:#FFEDE3;color:#C2410C;border-color:transparent;font-weight:700;}
+.t-today{background:#E5F3EA;color:var(--pri);border-color:transparent;}
+.t-other{}
+.price-dn{color:var(--sale);}.price-up{color:var(--down);}
+.otuk-dot{display:inline-block;width:8px;height:8px;background:#F2622E;border-radius:50%;margin-right:4px;}
+.t-first{background:#E6EFFF;color:#1D55B0;border-color:transparent;font-weight:700;}
+.t-exit{background:#FCE7F0;color:#A3174F;border-color:transparent;}
+/* 오늘 TOP 표 */
+.top-tbl{table-layout:fixed;min-width:760px;}
+.top-tbl th:first-child,.top-tbl td:first-child{padding-left:24px;}
+.top-tbl th:last-child,.top-tbl td:last-child{padding-right:24px;}
+.p-cell{overflow:hidden;}
+.p-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.p-brand{font-size:13px;font-weight:700;color:var(--pri);text-decoration:none;}
+.p-brand:hover{text-decoration:underline;}
+.p-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--ink);margin-top:4px;}
+.ptag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--ink2);white-space:nowrap;}
+.ptag-pick{background:#FFF3CC;color:#7A5600;}
+.ptag-model{background:#E6EFFF;color:#1D55B0;}
+.ptag-deal{background:#FFEDE3;color:#C2410C;}
+.ptag-ed{background:#F0EAFF;color:#5B33B0;}
+.c-price{text-align:right;font-weight:700;white-space:nowrap;}
+.c-price small{font-size:12px;font-weight:500;color:var(--ink3);}
+.c-disc{text-align:right;font-weight:800;color:var(--sale);white-space:nowrap;}
+.th-r{text-align:right;}
 
 /* 브랜드 분석 */
 .brand-select-area{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
-.brand-select-area select{padding:8px 12px;border-radius:8px;border:1.5px solid #ddd;
-  font-size:13px;min-width:200px;cursor:pointer;}
-.brand-select-area select:focus{outline:none;border-color:#40916c;}
+.brand-select-area select{padding:8px 12px;border-radius:8px;border:1px solid #D5DBD4;background:#fff;
+  font:inherit;font-size:13px;min-width:200px;cursor:pointer;color:var(--ink);}
+.brand-select-area select:focus{outline:2px solid var(--pri);outline-offset:1px;}
 .brand-detail{display:none;}
 .brand-detail.show{display:block;}
-.chart-wrap{height:260px;position:relative;}
+.chart-wrap{height:280px;position:relative;}
 .chart-wrap2{height:220px;position:relative;}
-.no-data{color:#aaa;font-size:13px;padding:30px 0;text-align:center;}
+.no-data{color:var(--ink3);font-size:13px;padding:30px 0;text-align:center;}
+.cap{font-size:12.5px;color:var(--ink3);margin-bottom:8px;}
 
 /* 날짜 탭 */
 .date-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
-.date-btn{padding:5px 13px;border:1.5px solid #ddd;border-radius:16px;
-  font-size:12px;cursor:pointer;background:#fff;transition:.15s;}
-.date-btn.active{background:#1b4332;color:#fff;border-color:#1b4332;}
-.date-btn.otuk-day{border-color:#ff6b35;color:#ff6b35;}
-.date-btn.active.otuk-day{background:#ff6b35;color:#fff;}
+.date-btn{padding:6px 13px;border:1px solid #D5DBD4;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer;background:#fff;color:var(--ink2);}
+.date-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.date-btn.otuk-day{border-color:#F2622E;color:#C2410C;}
+.date-btn.active.otuk-day{background:#C2410C;color:#fff;}
 
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 .mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;}
 
 @media(max-width:768px){
-  header{padding:12px 14px;}
+  .hd-in{padding:14px 16px;}
   header h1{font-size:17px;}
-  .wrap{padding:12px 10px;}
-  .grid2,.grid3{grid-template-columns:1fr;}
+  .hd-nav{width:100%;flex-wrap:nowrap;}
+  .seg{flex:1;}
+  .seg a{flex:1;text-align:center;padding:8px 6px;}
+  .hd-btn{width:44px;height:44px;padding:0;justify-content:center;flex:none;}
+  .hd-btn-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  .cat-tabs{padding:0 8px;}
+  .cat-tab{padding:14px 10px 12px;}
+  .wrap{padding:16px 12px 32px;}
+  .grid2{grid-template-columns:1fr;}
   .grid3{grid-template-columns:repeat(2,1fr);}
-  .cat-tabs{position:sticky;top:0;z-index:100;background:#f4f6f9;
-    overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;
-    padding:8px 10px 8px;margin:0 -10px 14px;border-bottom:1px solid #e0e0e0;}
-  .cat-tab{white-space:nowrap;padding:7px 14px;font-size:13px;}
-  .card{padding:12px;border-radius:10px;margin-bottom:12px;}
-  .card h2{font-size:13px;}
-  table{font-size:12px;}
-  th,td{padding:5px 7px;}
+  .card{padding:16px;border-radius:14px;margin-bottom:14px;}
+  .card.flush > h2{padding:16px 16px 0;}
+  .card h2{font-size:16px;}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .kpi{padding:14px;border-radius:14px;}
+  .kpi-v{font-size:22px;}
+  table{font-size:13px;}
+  th,td{padding:9px 10px;}
+  .top-tbl th:first-child,.top-tbl td:first-child{padding-left:16px;}
   .stat .n{font-size:22px;}
   .stat{padding:10px;}
   .brand-select-area{flex-direction:column;align-items:stretch;}
   .brand-select-area select{min-width:0;width:100%;}
-  .brand-select-area span{margin-top:4px;}
-  .chart-wrap{height:190px;}
-  .chart-wrap2{height:150px;}
-  .date-btn{font-size:11px;padding:4px 9px;}
+  .chart-wrap{height:200px;}
+  .chart-wrap2{height:160px;}
   .mv-grid{grid-template-columns:1fr;}
-  .otuk-banner{padding:10px 14px;gap:8px;}
-  .otuk-banner .ico{font-size:22px;}
+  .kw-month-bar .kw-hint{margin-left:0;width:100%;}
 }
 @media(max-width:480px){
-  .grid3{grid-template-columns:1fr 1fr;}
-  header h1{font-size:15px;}
-  header p{font-size:11px;}
+  header h1{font-size:16px;}
+  .hd-meta{font-size:11.5px;gap:10px;}
+  .kpi-v{font-size:20px;}
   .stat .n{font-size:18px;}
   .stat .l{font-size:11px;}
 }
 
 /* 키워드 검색 */
 #keyword-search-section{display:none;}
-.kw-input-wrap{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
-.kw-input-wrap input[type=text]{flex:1;min-width:200px;padding:10px 16px;border-radius:24px;
-  border:2px solid #40916c;font-size:15px;outline:none;transition:.2s;}
-.kw-input-wrap input[type=text]:focus{box-shadow:0 0 0 3px rgba(64,145,108,.2);}
-.kw-result-meta{font-size:12px;color:#888;white-space:nowrap;}
-.kw-slicer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  background:#f8fdf9;border:1px solid #d4edda;border-radius:10px;
-  padding:10px 14px;margin-bottom:16px;}
-.kw-slicer-label{font-size:12px;font-weight:700;color:#555;margin-right:4px;}
-.kw-period{padding:5px 14px;border-radius:16px;border:1.5px solid #ccc;
-  background:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;}
-.kw-period.active{background:#40916c;color:#fff;border-color:#40916c;}
-.kw-period:hover:not(.active){border-color:#40916c;color:#40916c;}
-.kw-divider{color:#ccc;font-size:12px;}
-.kw-date-range{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.kw-date-range input[type=date]{padding:4px 8px;border-radius:8px;border:1.5px solid #ddd;
-  font-size:12px;cursor:pointer;color:#333;}
-.kw-date-range input[type=date]:focus{outline:none;border-color:#40916c;}
-.kw-date-sep{font-size:12px;color:#888;}
-.kw-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;}
-.kw-tag-skin{background:#e8f5e9;color:#1b4332;}
-.kw-tag-body{background:#e3f2fd;color:#1565c0;}
-.kw-tag-hair{background:#fff3e0;color:#e65100;}
-.kw-tag-make{background:#fce4ec;color:#880e4f;}
-.kw-tag-mask{background:#f3e5f5;color:#6a1b9a;}
-.kw-tag-clean{background:#e0f7fa;color:#006064;}
-.kw-empty{color:#bbb;font-size:14px;text-align:center;padding:40px 0;}
+.kw-input-wrap{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.kw-input-wrap input[type=text]{flex:1;min-width:200px;height:52px;padding:0 18px;border-radius:14px;
+  border:1.5px solid var(--ink);font:inherit;font-size:16px;font-weight:600;color:var(--ink);outline:none;}
+.kw-input-wrap input[type=text]:focus{box-shadow:0 0 0 3px rgba(31,111,74,.18);border-color:var(--pri);}
+.kw-result-meta{font-size:13px;color:var(--ink3);white-space:nowrap;}
+.kw-slicer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.kw-slicer-label{font-size:13px;font-weight:700;color:var(--ink2);margin-right:2px;}
+.kw-seg{display:flex;padding:3px;border-radius:10px;background:var(--chip);gap:2px;}
+.kw-period{padding:7px 14px;border-radius:8px;border:0;background:none;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;}
+.kw-period.active{background:#fff;box-shadow:0 1px 2px rgba(20,32,26,.12);font-weight:700;color:var(--ink);}
+.kw-period:hover:not(.active){color:var(--ink);}
+.kw-divider{width:1px;height:22px;background:var(--line);color:transparent;overflow:hidden;}
+.kw-date-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.kw-date-range input[type=date]{padding:7px 10px;border-radius:8px;border:1px solid #D5DBD4;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);}
+.kw-date-range input[type=date]:focus{outline:2px solid var(--pri);outline-offset:1px;}
+.kw-date-sep{font-size:13px;color:var(--ink3);}
+.kw-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+.kw-tag-skin{background:#E5F3EA;color:#1F6F4A;}
+.kw-tag-body{background:#E6EFFF;color:#1D55B0;}
+.kw-tag-hair{background:#FFEDE3;color:#C2410C;}
+.kw-tag-make{background:#FCE7F0;color:#A3174F;}
+.kw-tag-mask{background:#F0EAFF;color:#5B33B0;}
+.kw-tag-clean{background:#E0F5F4;color:#0E6E6D;}
+.kw-empty{color:var(--ink3);font-size:14px;text-align:center;padding:40px 0;}
+.kw-tbl{table-layout:fixed;min-width:900px;}
+.kw-tbl td{vertical-align:top;}
+.kw-main{font-size:15px;font-weight:800;}
+.kw-main small{font-size:12px;font-weight:500;color:var(--ink3);}
+.kw-sub{display:block;font-size:12.5px;color:var(--ink3);margin-top:4px;white-space:nowrap;}
+.kw-sub b{color:var(--ink);font-weight:700;}
+mark.kw-hl{background:#EEF8CF;color:var(--ink);font-weight:700;padding:0 2px;border-radius:3px;}
 </style>
 </head>
 <body>
-<header style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-  <div>
-    <h1>🛍️ 올리브영 랭킹 대시보드</h1>
-    <p>기준: ${latestDate} &nbsp;|&nbsp; 수집일: ${allDates.length}일 &nbsp;|&nbsp; 카테고리: ${categories.map(c => catLabels[c]||c).join(', ')}</p>
+<header>
+  <div class="hd-in">
+    <div class="hd-brand">
+      <div class="hd-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3D2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V10"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M21 19H3"/></svg></div>
+      <div>
+        <h1>올리브영 랭킹 대시보드</h1>
+        <div class="hd-meta"><span>기준 <b>${latestDate}</b></span><span>수집 <b>${allDates.length}</b>일</span><span>카테고리 <b>${categories.length}</b>개</span></div>
+      </div>
+    </div>
+    <div class="hd-nav">
+      <nav class="seg" aria-label="플랫폼"><a href="index.html" class="on">국내 올리브영</a><a href="musinsa.html">무신사</a><a href="global.html">글로벌</a></nav>
+      <a class="hd-btn" href="data.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="hd-btn-t">Raw 데이터</span></a>
+    </div>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">${[['musinsa.html','🛒 무신사'],['global.html','🌏 글로벌'],['data.html','📦 Raw 데이터']].map(([h,l]) => `<a href="${h}" style="padding:7px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.6);color:#fff;font-size:12px;text-decoration:none;white-space:nowrap;">${l}</a>`).join('')}</div>
 </header>
+
+<div class="tabbar">
+  <nav class="cat-tabs" aria-label="카테고리">
+    <button class="cat-tab active" onclick="switchCat('all',this)">전체</button>
+    ${categories.map(c => `<button class="cat-tab" onclick="switchCat('${c}',this)">${catLabels[c]||c}</button>`).join('')}
+    <span class="tab-sep"></span>
+    <button class="cat-tab" onclick="switchCat('event',this)">이벤트 이력</button>
+    <button class="cat-tab" onclick="switchCat('keyword',this)">키워드 검색</button>
+  </nav>
+</div>
 
 <div class="wrap">
 
-  <!-- 카테고리 탭 -->
-  <div class="cat-tabs">
-    <button class="cat-tab active" onclick="switchCat('all',this)">📊 전체</button>
-    ${categories.map(c => `<button class="cat-tab" onclick="switchCat('${c}',this)">${catLabels[c]||c}</button>`).join('')}
-    <button class="cat-tab" onclick="switchCat('event',this)">🎉 이벤트 이력</button>
-    <button class="cat-tab" onclick="switchCat('keyword',this)">🔍 키워드 검색</button>
-  </div>
-
   <!-- 키워드 인사이트: 월 선택 바 -->
   <div id="kw-month-bar" class="kw-month-bar">
-    <span>🔤 키워드 인사이트 &nbsp;·&nbsp; 📅 기간</span>
+    <b>키워드 인사이트</b><span>기간</span>
     <select id="kw-month-sel" onchange="renderKeywords(this.value)">
       ${kwMonths.slice().reverse().map(m => {
         const [y,mo] = m.split('-');
@@ -501,32 +583,81 @@ tr:hover td{background:#f9fdf9;}
 
   <!-- 키워드 인사이트: 카테고리별 카드 (내용은 renderKeywords()가 채움) -->
   ${categories.map(cat => `<div class="card cat-section kw-card" data-cat="${cat}">
-    <h2>🔤 ${catLabels[cat]||cat} 키워드 인사이트</h2>
+    <h2>${catLabels[cat]||cat} 키워드 인사이트</h2>
     <div class="kw-types" id="kwtypes-${cat}"></div>
   </div>`).join('')}
 
-  <!-- TOP10 (카테고리별) -->
+  <!-- 오늘의 변화 (개별 카테고리 탭) + TOP10 (카테고리별) -->
   ${categories.map(cat => {
     const todaySnaps  = byCategDate[cat]?.[latestDate] || [];
+    const top10 = todaySnaps.slice(0, 10);
+    const isTrue = v => v === true || v === 'true';
+    const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
-    return `<div class="cat-section" data-cat="${cat}">
-      <div class="card">
-        <h2>🏆 ${catLabels[cat]||cat} 오늘 TOP <span class="top-n">10</span></h2>
-        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>브랜드</th><th>상품명</th><th>판매가</th><th>할인</th><th>배지</th></tr></thead><tbody>
+    // ── 오늘의 변화 요약 수치 ──
+    const ch = (todayChanges || []).filter(c => c._category === cat);
+    const newOnes = ch.filter(c => isTrue(c.is_new_entry));
+    const reOnes  = newOnes.filter(c => isTrue(c.is_reentry));
+    const risers  = ch.filter(c => c.rank_change !== '' && c.rank_change != null && +c.rank_change > 0)
+                      .sort((a, b) => +b.rank_change - +a.rank_change);
+    const top = risers[0];
+    const discs = top10.filter(p => p.price_discount_rate).map(p => ({ b: p.brand_name_raw, r: +p.price_discount_rate }));
+    const avgDisc = discs.length ? discs.reduce((s, d) => s + d.r, 0) / discs.length : null;
+    const maxD = discs.reduce((m, d) => (!m || d.r > m.r) ? d : m, null);
+    const minD = discs.reduce((m, d) => (!m || d.r < m.r) ? d : m, null);
+    const pct = r => Math.round(r * 100) + '%';
+    const pickCnt = top10.filter(p => /올영픽/.test(p.product_name_raw || '')).length;
+    const cnt = (re, f) => top10.filter(p => re.test(f(p) || '')).length;
+    const noPrev = ch.length === 0;
+    const kpis = [
+      { l: 'TOP100 신규 진입', v: noPrev ? '—' : newOnes.length, u: noPrev ? '' : '개 상품',
+        s: noPrev ? '전일 데이터 없음' : '첫 등장 ' + (newOnes.length - reOnes.length) + ' · 재진입 ' + reOnes.length },
+      { l: '최대 급상승', v: top ? '▲' + (+top.rank_change) : '—', u: top ? '위' : '', up: !!top,
+        s: top ? esc(top._brand_name) + ' · ' + top.yesterday_rank + '위 → ' + top.today_rank + '위' : (noPrev ? '전일 데이터 없음' : '상승한 상품 없음') },
+      { l: 'TOP10 평균 할인율', v: avgDisc == null ? '—' : (Math.round(avgDisc * 1000) / 10).toFixed(1), u: avgDisc == null ? '' : '%',
+        s: maxD ? '최대 ' + pct(maxD.r) + ' ' + esc(maxD.b) + ' · 최소 ' + pct(minD.r) + ' ' + esc(minD.b) : '할인 정보 없음' },
+      { l: 'TOP10 올영픽 상품', v: pickCnt, u: '/ ' + top10.length,
+        s: '쿠폰 ' + cnt(/쿠폰/, p => p.badges) + ' · 증정 ' + cnt(/증정/, p => p.badges) + ' · 1+1 ' + cnt(/1\+1/, p => p.product_name_raw) },
+    ];
+
+    // ── 상품명 앞 [태그] 분리 ──
+    const tagCls = t => /올영픽/.test(t) ? 'ptag-pick' : /PICK/i.test(t) ? 'ptag-model' : /1\+1|특가|오특/.test(t) ? 'ptag-deal'
+      : /에디션|콜라보|컬래버|한정/.test(t) ? 'ptag-ed' : '';
+    const splitName = (full, brand) => {
+      let name = full || '';
+      const tags = [];
+      const m = name.match(/^\[([^\]]+)\]\s*/);
+      if (m) { name = name.slice(m[0].length); m[1].split(/[\/ㅣ|]/).map(x => x.trim()).filter(Boolean).slice(0, 3).forEach(t => tags.push(t)); }
+      if (brand && name.indexOf(brand + ' ') === 0) name = name.slice(brand.length + 1);
+      return { name, tags };
+    };
+
+    return `<div class="cat-section cat-only" data-cat="${cat}">
+      <div class="sec-h">오늘의 변화 <span>${catLabels[cat]||cat} · 전일 대비</span></div>
+      <div class="kpi-grid">${kpis.map(k => `<div class="kpi"><span class="kpi-l">${k.l}</span>
+        <span class="kpi-v${k.up ? ' up' : ''}">${k.v}${k.u ? `<small>${k.u}</small>` : ''}</span>
+        <span class="kpi-s">${k.s}</span></div>`).join('')}</div>
+    </div>
+    <div class="cat-section" data-cat="${cat}">
+      <div class="card flush">
+        <h2>${catLabels[cat]||cat} 오늘 TOP <span class="top-n">10</span><span class="sub">${latestDate} 수집 · 판매가 기준</span></h2>
+        <div class="tbl-wrap"><table class="top-tbl">
+        <colgroup><col style="width:68px"><col><col style="width:112px"><col style="width:68px"><col style="width:220px"></colgroup>
+        <thead><tr><th>순위</th><th>상품</th><th class="th-r">판매가</th><th class="th-r">할인</th><th>혜택</th></tr></thead><tbody>
         ${todaySnaps.slice(0,100).map(p => {
           const rc  = +p.rank === 1 ? 'r1' : +p.rank === 2 ? 'r2' : +p.rank === 3 ? 'r3' : 'rn';
           const disc = p.price_discount_rate ? Math.round(+p.price_discount_rate*100)+'%' : '-';
-          const badges = (p.badges||'').split(',').filter(Boolean).map(b => {
-            const cls = b==='오특'?'t-otuk':b==='세일'?'t-sale':b==='쿠폰'?'t-coupon':'t-other';
+          const badges = (p.badges||'').split(',').map(b => b.trim()).filter(Boolean).map(b => {
+            const cls = b==='오특'?'t-otuk':b==='세일'?'t-sale':b==='쿠폰'?'t-coupon':b==='오늘드림'?'t-today':'t-other';
             return `<span class="tag ${cls}">${b}</span>`;
           }).join('');
+          const { name, tags } = splitName(p.product_name_raw, p.brand_name_raw);
           return `<tr class="${+p.rank > 10 ? 'rank-rest' : ''}">
             <td><span class="rb ${rc}">${p.rank}</span></td>
-            <td><a href="#" onclick="selectBrand('${cat}','${p.brand_name_raw.replace(/'/g,"\\'")}');return false;"
-              style="color:#1b4332;font-weight:600;text-decoration:none;">${p.brand_name_raw}</a></td>
-            <td style="max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${p.product_name_raw}</td>
-            <td>${p.sale_price ? (+p.sale_price).toLocaleString()+'원' : '-'}</td>
-            <td>${disc}</td>
+            <td class="p-cell"><div class="p-top"><a href="#" class="p-brand" onclick="selectBrand('${cat}','${p.brand_name_raw.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}');return false;">${p.brand_name_raw}</a>${tags.map(t => `<span class="ptag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>
+              <span class="p-name" title="${esc(p.product_name_raw)}">${esc(name)}</span></td>
+            <td class="c-price">${p.sale_price ? (+p.sale_price).toLocaleString()+'<small>원</small>' : '-'}</td>
+            <td class="c-disc">${disc}</td>
             <td>${badges}</td>
           </tr>`;
         }).join('')}
@@ -540,17 +671,17 @@ tr:hover td{background:#f9fdf9;}
     const catDates = allDates.filter(d => byCategDate[cat]?.[d]);
     const recentDates = catDates.slice(-14);
     const topBrands = (byCategDate[cat]?.[latestDate] || []).slice(0,10).map(p => p.brand_name_raw);
-    const colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#F7DC6F','#DDA0DD','#98D8C8','#BB8FCE','#85C1E9','#FFEAA7'];
+    const colors = ['#1F6F4A','#2F6FDB','#F2622E','#8B5CF6','#0E9F9E','#C99700','#DB2777','#64748B','#7FB800','#9A3412'];
     const chartDatasets = topBrands.map((brand, i) => ({
       label: brand,
       data: recentDates.map(d => brandHistory[cat]?.[brand]?.[d]?.rank ?? null),
       borderColor: colors[i % colors.length],
-      backgroundColor: colors[i % colors.length] + '33',
-      tension: 0.3, spanGaps: true, pointRadius: 4,
+      backgroundColor: colors[i % colors.length],
+      borderWidth: 2, tension: 0.3, spanGaps: true, pointRadius: 3, pointHoverRadius: 5,
     }));
 
     return `<div class="card cat-section cat-only" data-cat="${cat}">
-      <h2>📈 ${catLabels[cat]||cat} TOP10 순위 추이</h2>
+      <h2>${catLabels[cat]||cat} TOP10 순위 추이<span class="sub">최근 14일 · 위로 갈수록 상위</span></h2>
       ${recentDates.length < 2
         ? '<p class="no-data">데이터가 2일 이상 쌓이면 차트가 표시됩니다.</p>'
         : `<div class="chart-wrap"><canvas id="rankChart-${cat}"></canvas></div>`
@@ -564,11 +695,11 @@ tr:hover td{background:#f9fdf9;}
           options:{
             responsive:true, maintainAspectRatio:false,
             scales:{
-              y:{ reverse:true, min:1, ticks:{stepSize:1}, title:{display:true,text:'순위'} },
-              x:{ title:{display:true,text:'날짜'} }
+              y:{ reverse:true, min:1, ticks:{stepSize:1,color:'#6B756F'}, grid:{color:'#EEF1ED'}, border:{display:false}, title:{display:true,text:'순위',color:'#6B756F'} },
+              x:{ ticks:{color:'#6B756F'}, grid:{display:false} }
             },
             plugins:{
-              legend:{position:window?.innerWidth<600?'bottom':'right',labels:{font:{size:11},boxWidth:12}},
+              legend:{position:window?.innerWidth<600?'bottom':'right',labels:{font:{size:12,family:'Inter, Noto Sans KR'},color:'#14201A',boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'rectRounded'}},
               tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'위'}}
             }
           }
@@ -581,18 +712,18 @@ tr:hover td{background:#f9fdf9;}
   <!-- 이벤트 이력 -->
   <div id="event-section" style="display:none;">
     <div class="card full">
-      <h2>🎉 이벤트 이력 <span style="font-weight:400;font-size:12px;color:#888;">— 행사·프로모션 진행 상품 정리 (상품명·배지 기반 감지)</span></h2>
+      <h2>이벤트 이력<span class="sub">행사·프로모션 진행 상품을 상품명·배지로 감지해 정리</span></h2>
       <div class="ev-summary">
-        ${EVENT_DEFS.map(def => `<span class="ev-stat ev-${def.key}">${def.icon} ${def.label} <b>${eventProductSet[def.key].size}</b></span>`).join('')}
+        ${EVENT_DEFS.map(def => `<div class="ev-stat ev-${def.key}"><span class="ev-lbl">${def.label}</span><b>${eventProductSet[def.key].size.toLocaleString()}</b><span class="ev-u">누적 고유 상품</span></div>`).join('')}
       </div>
-      <p style="font-size:12px;color:#888;margin-top:12px;">숫자 = 수집 시작 이후 해당 이벤트로 등장한 누적 고유 상품 수 · 아래 유형별로 날짜(수집일)별 진행 이력을 확인하세요.</p>
+      <p class="cap" style="margin:14px 0 0;">숫자 = 수집 시작 이후 해당 이벤트로 등장한 누적 고유 상품 수 · 아래 유형별로 날짜(수집일)별 진행 이력을 확인하세요.</p>
     </div>
 
     ${EVENT_DEFS.map(def => {
       const byDate = eventData[def.key];
       const dates = Object.keys(byDate).sort().reverse();
       return `<div class="card full">
-        <h2>${def.icon} ${def.label} <span style="font-weight:400;font-size:12px;color:#888;">누적 ${eventProductSet[def.key].size}개 상품 · ${dates.length}일 진행</span></h2>
+        <h2>${def.label}<span class="sub">누적 ${eventProductSet[def.key].size.toLocaleString()}개 상품 · ${dates.length}일 진행</span></h2>
         ${dates.length === 0
           ? '<p class="no-data">아직 감지된 이력이 없어요.</p>'
           : dates.map((d,i) => {
@@ -601,8 +732,8 @@ tr:hover td{background:#f9fdf9;}
               const more  = items.length - shown.length;
               return `<details style="margin-bottom:8px;" ${i===0?'open':''}>
                 <summary class="ev-summary-row">
-                  <span>📅 ${d}</span>
-                  <span style="font-size:12px;font-weight:400;color:#999;">${items.length}개 상품 ▾</span>
+                  <span class="num">${d}</span>
+                  <span style="font-size:13px;font-weight:500;color:#4A5650;"><b style="color:#14201A">${items.length}</b>개 상품</span>
                 </summary>
                 <div class="tbl-wrap" style="margin-top:8px;"><table><thead><tr><th>카테고리</th><th>브랜드</th><th>상품명</th><th>순위</th></tr></thead><tbody>
                 ${shown.map(it => `<tr>
@@ -612,7 +743,7 @@ tr:hover td{background:#f9fdf9;}
                   <td>${it.rank}위</td>
                 </tr>`).join('')}
                 </tbody></table></div>
-                ${more > 0 ? `<p style="font-size:12px;color:#999;padding:6px 2px;">…외 ${more}개</p>` : ''}
+                ${more > 0 ? `<p class="cap" style="padding:8px 2px 0;">외 ${more}개 상품</p>` : ''}
               </details>`;
             }).join('')
         }
@@ -623,18 +754,20 @@ tr:hover td{background:#f9fdf9;}
   <!-- 키워드 검색 -->
   <div id="keyword-search-section">
     <div class="card full">
-      <h2>🔍 키워드 검색</h2>
-      <p style="font-size:12px;color:#888;margin-bottom:14px;">제품명 또는 브랜드명으로 검색 · 기간을 선택하면 해당 구간 통계로 재계산됩니다.</p>
+      <h2>키워드 검색</h2>
+      <p class="cap" style="margin-bottom:14px;">제품명 또는 브랜드명으로 검색 · 기간을 선택하면 해당 구간 통계로 재계산됩니다.</p>
       <div class="kw-input-wrap">
         <input id="kw-input" type="text" placeholder="검색어를 입력하세요...  예: 앰플, 선크림, 이니스프리" oninput="kwSearch()">
         <span class="kw-result-meta" id="kw-meta"></span>
       </div>
       <div class="kw-slicer">
         <span class="kw-slicer-label">기간</span>
+        <div class="kw-seg">
         <button class="kw-period active" onclick="kwSetPeriod(0,this)">전체</button>
         <button class="kw-period" onclick="kwSetPeriod(7,this)">7일</button>
         <button class="kw-period" onclick="kwSetPeriod(14,this)">14일</button>
         <button class="kw-period" onclick="kwSetPeriod(30,this)">30일</button>
+        </div>
         <span class="kw-divider">|</span>
         <div class="kw-date-range">
           <span class="kw-slicer-label">직접 선택</span>
@@ -649,13 +782,13 @@ tr:hover td{background:#f9fdf9;}
 
   <!-- 브랜드 분석 -->
   <div class="card full" id="brand-analysis-card">
-    <h2>🔍 브랜드별 상세 분석</h2>
+    <h2>브랜드별 상세 분석</h2>
     <div class="brand-select-area">
-      <span style="font-size:13px;font-weight:600;color:#555;">카테고리</span>
+      <span style="font-size:13px;font-weight:600;color:#4A5650;">카테고리</span>
       <select id="brand-cat-sel" onchange="refreshBrandList()">
         ${categories.map(c => `<option value="${c}">${catLabels[c]||c}</option>`).join('')}
       </select>
-      <span style="font-size:13px;font-weight:600;color:#555;">브랜드</span>
+      <span style="font-size:13px;font-weight:600;color:#4A5650;">브랜드</span>
       <select id="brand-sel" onchange="showBrandDetail()">
         <option value="">-- 브랜드를 선택하세요 --</option>
       </select>
@@ -664,11 +797,11 @@ tr:hover td{background:#f9fdf9;}
     <div id="brand-detail" class="brand-detail">
       <div class="grid2" style="margin-bottom:14px;">
         <div>
-          <p style="font-size:12px;color:#666;margin-bottom:8px;">📈 순위 추이 (낮을수록 상위)</p>
+          <p class="cap">순위 추이 (숫자가 작을수록 상위)</p>
           <div class="chart-wrap2"><canvas id="brandRankChart"></canvas></div>
         </div>
         <div>
-          <p style="font-size:12px;color:#666;margin-bottom:8px;">💰 가격 추이 (판매가)</p>
+          <p class="cap">가격 추이 (판매가)</p>
           <div class="chart-wrap2"><canvas id="brandPriceChart"></canvas></div>
         </div>
       </div>
@@ -795,7 +928,7 @@ function renderKeywords(month) {
       const chips = rows.length === 0
         ? '<span class="no-data" style="font-size:12px;">-</span>'
         : rows.map(r => '<span class="kw-chip">' + r.word + '<b>' + r.count + '</b></span>').join('');
-      return '<div class="kw-type"><div class="kw-type-h kw-t-' + KW_TYPE_CLASS[type] + '">' + type + '</div>' + chips + '</div>';
+      return '<div class="kw-type kw-' + KW_TYPE_CLASS[type] + '"><div class="kw-type-h kw-t-' + KW_TYPE_CLASS[type] + '"><span>' + type + '</span></div>' + chips + '</div>';
     }).join('');
   });
 }
@@ -903,43 +1036,38 @@ function kwSearch() {
   meta.textContent = results.length ? results.length + '개 제품' : '';
 
   if (results.length === 0) {
-    container.innerHTML = '<p class="kw-empty">"' + q + '" 검색 결과가 없습니다.</p>';
+    container.innerHTML = '<p class="kw-empty">"' + q.replace(/</g,'&lt;') + '" 검색 결과가 없습니다.</p>';
     return;
   }
 
+  const escH = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const hl = t => {
+    const raw = String(t || ''); const i = raw.toLowerCase().indexOf(q);
+    return i < 0 ? escH(raw) : escH(raw.slice(0, i)) + '<mark class="kw-hl">' + escH(raw.slice(i, i + q.length)) + '</mark>' + escH(raw.slice(i + q.length));
+  };
+  const won = v => v != null ? v.toLocaleString() : '-';
   const rows = results.map(p => {
     const s = p.stats;
     const [tagCls, tagLabel] = KW_CAT_TAG[p.category] || ['kw-tag-skin', p.category];
     return '<tr>' +
-      '<td><span class="kw-tag ' + tagCls + '">' + tagLabel + '</span></td>' +
-      '<td style="font-weight:600;">' + (p.brand_name||'-') + '</td>' +
-      '<td style="max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" title="' + (p.product_name||'').replace(/"/g,'&quot;') + '">' + (p.product_name||'-') + '</td>' +
-      '<td style="text-align:center;font-weight:700;color:#1b4332;">' + (s.avg_rank  != null ? s.avg_rank  + '위' : '-') + '</td>' +
-      '<td style="text-align:center;color:#e74c3c;font-weight:700;">' + (s.best_rank != null ? s.best_rank + '위' : '-') + '</td>' +
-      '<td style="text-align:center;color:#3498db;">'                 + (s.worst_rank!= null ? s.worst_rank+ '위' : '-') + '</td>' +
-      '<td style="text-align:right;">'                                 + (s.avg_price != null ? s.avg_price.toLocaleString()+'원' : '-') + '</td>' +
-      '<td style="text-align:right;color:#e74c3c;">'                  + (s.min_price != null ? s.min_price.toLocaleString()+'원' : '-') + '</td>' +
-      '<td style="text-align:right;color:#3498db;">'                  + (s.max_price != null ? s.max_price.toLocaleString()+'원' : '-') + '</td>' +
-      '<td style="text-align:center;">' + s.count + '일</td>' +
-      '<td style="text-align:center;font-size:12px;color:#999;">' + (s.first_date||'-') + '</td>' +
-      '<td style="text-align:center;font-size:12px;color:#999;">' + (s.last_date ||'-') + '</td>' +
+      '<td style="overflow:hidden;"><div class="p-top"><span class="kw-tag ' + tagCls + '">' + tagLabel + '</span>' +
+        '<span class="p-brand">' + hl(p.brand_name || '-') + '</span></div>' +
+        '<span class="p-name" title="' + escH(p.product_name) + '">' + hl(p.product_name || '-') + '</span></td>' +
+      '<td><span class="kw-main">' + (s.avg_rank != null ? s.avg_rank + '<small>위</small>' : '-') + '</span>' +
+        '<span class="kw-sub">최고 <b>' + (s.best_rank ?? '-') + '</b> – 최저 ' + (s.worst_rank ?? '-') + '</span></td>' +
+      '<td><span class="kw-main">' + won(s.avg_price) + '<small>원</small></span>' +
+        '<span class="kw-sub">' + won(s.min_price) + ' – ' + won(s.max_price) + '</span></td>' +
+      '<td><span class="kw-main">' + s.count + '<small>일</small></span>' +
+        '<span class="kw-sub">' + (s.first_date || '-') + ' – ' + (s.last_date || '-') + '</span></td>' +
     '</tr>';
   }).join('');
 
   container.innerHTML =
-    '<div class="tbl-wrap"><table>' +
-    '<thead><tr>' +
-    '<th>카테고리</th><th>브랜드</th><th>제품명</th>' +
-    '<th style="text-align:center;">평균 순위</th>' +
-    '<th style="text-align:center;">최고 순위</th>' +
-    '<th style="text-align:center;">최저 순위</th>' +
-    '<th style="text-align:right;">평균 가격</th>' +
-    '<th style="text-align:right;">최저가</th>' +
-    '<th style="text-align:right;">최고가</th>' +
-    '<th style="text-align:center;">노출일수</th>' +
-    '<th style="text-align:center;">첫 등장</th>' +
-    '<th style="text-align:center;">마지막 등장</th>' +
-    '</tr></thead>' +
+    '<div class="tbl-wrap"><table class="kw-tbl">' +
+    '<colgroup><col><col style="width:180px"><col style="width:190px"><col style="width:220px"></colgroup>' +
+    '<thead><tr><th>상품</th><th>순위 <span style="font-weight:400">평균 · 최고–최저</span></th>' +
+    '<th>가격 <span style="font-weight:400">평균 · 최저–최고</span></th>' +
+    '<th>노출 <span style="font-weight:400">일수 · 첫–마지막</span></th></tr></thead>' +
     '<tbody>' + rows + '</tbody>' +
     '</table></div>';
 }
@@ -994,8 +1122,8 @@ function showBrandDetail() {
       datasets: [{
         label: brand + ' 순위',
         data: ranks,
-        borderColor: '#40916c', backgroundColor: 'rgba(64,145,108,.15)',
-        tension: 0.3, pointRadius: 5, fill: true,
+        borderColor: '#1F6F4A', backgroundColor: 'rgba(31,111,74,.10)',
+        borderWidth: 2, tension: 0.3, pointRadius: 3, fill: true,
       }]
     },
     options: {
@@ -1017,8 +1145,8 @@ function showBrandDetail() {
       datasets: [{
         label: brand + ' 판매가',
         data: prices,
-        borderColor: '#e74c3c', backgroundColor: 'rgba(231,76,60,.1)',
-        tension: 0.3, pointRadius: 5, fill: true,
+        borderColor: '#D93F26', backgroundColor: 'rgba(217,63,38,.08)',
+        borderWidth: 2, tension: 0.3, pointRadius: 3, fill: true,
       }]
     },
     options: {
@@ -1038,12 +1166,12 @@ function showBrandDetail() {
   const brandProds = (TODAY_SNAPS[cat] || []).filter(p => p.brand_name_raw === brand);
 
   const tableHtml = brandProds.length === 0 ? '<p class="no-data">오늘 랭킹에 없음</p>' :
-    '<p style="font-size:12px;color:#666;margin-bottom:8px;">오늘 랭킹 상품</p>' +
+    '<p class="cap">오늘 랭킹 상품</p>' +
     '<div class="tbl-wrap"><table><thead><tr><th>순위</th><th>상품명</th><th>정가</th><th>판매가</th><th>할인율</th><th>배지</th></tr></thead><tbody>' +
     brandProds.map(p => {
       const disc = p.price_discount_rate ? Math.round(+p.price_discount_rate*100)+'%' : '-';
       const badges = (p.badges||'').split(',').filter(Boolean).map(b => {
-        const cls = b==='오특'?'t-otuk':b==='세일'?'t-sale':b==='쿠폰'?'t-coupon':'t-other';
+        const cls = b==='오특'?'t-otuk':b==='세일'?'t-sale':b==='쿠폰'?'t-coupon':b==='오늘드림'?'t-today':'t-other';
         return '<span class="tag '+cls+'">'+b+'</span>';
       }).join('');
       return '<tr><td>'+p.rank+'위</td><td>'+p.product_name_raw+'</td><td>'+
@@ -1081,53 +1209,65 @@ function buildDataHtml(snaps, changes) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raw 데이터 | 올리브영 랭킹</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--hd:#0F3D2A;--pri:#1F6F4A;--lime:#C6E86B;--ink:#14201A;--ink2:#4A5650;--ink3:#6B756F;--line:#E4E8E3;--line2:#EEF1ED;--bg:#F5F6F3;--sub:#F7F8F6;--chip:#F1F3EF;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f4f6f9;color:#333;}
-header{background:linear-gradient(135deg,#1b4332,#40916c);color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
-header h1{font-size:18px;font-weight:700;}
-header p{font-size:12px;opacity:.8;margin-top:3px;}
-.back-btn{padding:7px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.6);color:#fff;font-size:12px;text-decoration:none;white-space:nowrap;}
-.back-btn:hover{background:rgba(255,255,255,.15);}
-.wrap{max-width:1400px;margin:0 auto;padding:18px 16px;}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
-.tab-btn{padding:8px 20px;border-radius:20px;border:2px solid #ddd;background:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;}
-.tab-btn.active{background:#40916c;color:#fff;border-color:#40916c;}
-.controls{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
-.controls select,.controls input[type=text]{padding:7px 10px;border-radius:8px;border:1.5px solid #ddd;font-size:13px;cursor:pointer;background:#fff;}
-.controls select:focus,.controls input:focus{outline:none;border-color:#40916c;}
-.dl-btn{padding:7px 14px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;}
-.dl-csv{background:#e8f5e9;color:#1b4332;}
-.dl-xlsx{background:#e3f2fd;color:#1565c0;}
-.dl-btn:hover{filter:brightness(.94);}
-.count-badge{margin-left:auto;font-size:12px;color:#888;}
-.table-wrap{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:auto;max-height:68vh;}
-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;}
-th{background:#f0f7f4;padding:8px 10px;text-align:left;font-size:11px;color:#444;border-bottom:2px solid #dde9e5;position:sticky;top:0;z-index:1;}
-td{padding:7px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
-tr:hover td{background:#f9fdf9;}
-.tag{display:inline-block;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:600;}
-.t-otuk{background:#ff6b35;color:#fff;}
-.t-yes{background:#e8f5e9;color:#2e7d32;}
-.t-no{background:#f5f5f5;color:#bbb;}
-.no-data{padding:40px;text-align:center;color:#bbb;font-size:13px;}
-@media(max-width:768px){.controls{flex-direction:column;align-items:stretch;}}
+body{font-family:'Inter','Noto Sans KR','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
+header{background:var(--hd);color:#fff;}
+.hd-in{max-width:1400px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.hd-brand{display:flex;align-items:center;gap:14px;}
+.hd-logo{width:40px;height:40px;border-radius:12px;background:var(--lime);display:flex;align-items:center;justify-content:center;flex:none;}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.02em;}
+.hd-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#B9CFC3;margin-top:4px;}
+.hd-meta b{color:#fff;font-weight:600;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.back-btn:hover{background:rgba(255,255,255,.08);}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 32px 40px;}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto;}
+.tab-btn{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:12px 12px 11px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap;}
+.tab-btn.active{color:var(--hd);font-weight:800;border-bottom-color:var(--hd);}
+.tab-btn span{font-size:12.5px;color:var(--ink3);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums;}
+.controls{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.controls select,.controls input[type=text]{padding:8px 10px;border-radius:8px;border:1px solid #D5DBD4;font:inherit;font-size:13px;cursor:pointer;background:#fff;color:var(--ink);}
+.controls select:focus,.controls input:focus{outline:2px solid var(--pri);outline-offset:1px;}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid #D5DBD4;background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);}
+.dl-xlsx{background:var(--ink);border-color:var(--ink);color:#fff;}
+.dl-btn:hover{filter:brightness(.96);}
+.count-badge{margin-left:auto;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;}
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:68vh;}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+th{background:var(--sub);padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:var(--ink3);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle;}
+tr:hover td{background:#F7FAF6;}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-otuk{background:#FFEDE3;color:#C2410C;}
+.t-yes{background:#E5F3EA;color:#1F6F4A;}
+.t-no{background:var(--chip);color:var(--ink3);}
+.no-data{padding:40px;text-align:center;color:var(--ink3);font-size:13px;}
+@media(max-width:768px){.hd-in{padding:14px 16px;}.wrap{padding:16px 12px 32px;}.controls{flex-direction:column;align-items:stretch;}.count-badge{margin-left:0;}}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>📦 Raw 데이터 다운로드</h1>
-    <p>기준: ${latestDate} &nbsp;|&nbsp; 스냅샷 ${snapCountLabel}행 &nbsp;|&nbsp; 변동 ${chgCountLabel}행</p>
+  <div class="hd-in">
+    <div class="hd-brand">
+      <div class="hd-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3D2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
+      <div>
+        <h1>Raw 데이터 다운로드</h1>
+        <div class="hd-meta"><span>기준 <b>${latestDate}</b></span><span>스냅샷 <b>${snapCountLabel}</b>행</span><span>변동 <b>${chgCountLabel}</b>행</span></div>
+      </div>
+    </div>
+    <a href="index.html" class="back-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>대시보드</a>
   </div>
-  <a href="index.html" class="back-btn">← 대시보드</a>
 </header>
 
 <div class="wrap">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('snapshots',this)">📋 Raw Snapshots (${snapCountLabel}행)</button>
-    <button class="tab-btn" onclick="switchTab('changes',this)">📈 Daily Changes (${chgCountLabel}행)</button>
-    <button class="tab-btn" onclick="switchTab('otuk',this)">🔥 오특 상품만</button>
+    <button class="tab-btn active" onclick="switchTab('snapshots',this)">Raw Snapshots<span>${snapCountLabel}행</span></button>
+    <button class="tab-btn" onclick="switchTab('changes',this)">Daily Changes<span>${chgCountLabel}행</span></button>
+    <button class="tab-btn" onclick="switchTab('otuk',this)">오특 상품만</button>
   </div>
 
   <div class="controls" id="ctrl-snapshots">
@@ -1135,21 +1275,21 @@ tr:hover td{background:#f9fdf9;}
     <select id="snap-cat" onchange="renderTable()"><option value="">모든 카테고리</option>${catOptions}</select>
     <input id="snap-q" type="text" placeholder="브랜드 / 상품명 검색..." oninput="renderTable()" style="min-width:180px;">
     <span class="count-badge" id="snap-count"></span>
-    <button class="dl-btn dl-csv" onclick="downloadCSV('snapshots')">📥 CSV</button>
-    <button class="dl-btn dl-xlsx" onclick="downloadExcel('snapshots')">📊 Excel</button>
+    <button class="dl-btn dl-csv" onclick="downloadCSV('snapshots')">CSV</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel('snapshots')">Excel</button>
   </div>
   <div class="controls" id="ctrl-changes" style="display:none;">
     <select id="chg-date" onchange="renderTable()"><option value="">모든 날짜</option>${dateOptions}</select>
     <input id="chg-q" type="text" placeholder="브랜드 검색..." oninput="renderTable()" style="min-width:180px;">
     <span class="count-badge" id="chg-count"></span>
-    <button class="dl-btn dl-csv" onclick="downloadCSV('changes')">📥 CSV</button>
-    <button class="dl-btn dl-xlsx" onclick="downloadExcel('changes')">📊 Excel</button>
+    <button class="dl-btn dl-csv" onclick="downloadCSV('changes')">CSV</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel('changes')">Excel</button>
   </div>
   <div class="controls" id="ctrl-otuk" style="display:none;">
     <select id="otuk-cat" onchange="renderTable()"><option value="">모든 카테고리</option>${catOptions}</select>
     <span class="count-badge" id="otuk-count"></span>
-    <button class="dl-btn dl-csv" onclick="downloadCSV('otuk')">📥 CSV</button>
-    <button class="dl-btn dl-xlsx" onclick="downloadExcel('otuk')">📊 Excel</button>
+    <button class="dl-btn dl-csv" onclick="downloadCSV('otuk')">CSV</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel('otuk')">Excel</button>
   </div>
 
   <div class="table-wrap" id="table-area"><p class="no-data">로딩 중...</p></div>
