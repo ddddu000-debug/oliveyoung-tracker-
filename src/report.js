@@ -1209,53 +1209,65 @@ function buildDataHtml(snaps, changes) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raw 데이터 | 올리브영 랭킹</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--hd:#0F3D2A;--pri:#1F6F4A;--lime:#C6E86B;--ink:#14201A;--ink2:#4A5650;--ink3:#6B756F;--line:#E4E8E3;--line2:#EEF1ED;--bg:#F5F6F3;--sub:#F7F8F6;--chip:#F1F3EF;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f4f6f9;color:#333;}
-header{background:linear-gradient(135deg,#1b4332,#40916c);color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
-header h1{font-size:18px;font-weight:700;}
-header p{font-size:12px;opacity:.8;margin-top:3px;}
-.back-btn{padding:7px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.6);color:#fff;font-size:12px;text-decoration:none;white-space:nowrap;}
-.back-btn:hover{background:rgba(255,255,255,.15);}
-.wrap{max-width:1400px;margin:0 auto;padding:18px 16px;}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
-.tab-btn{padding:8px 20px;border-radius:20px;border:2px solid #ddd;background:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;}
-.tab-btn.active{background:#40916c;color:#fff;border-color:#40916c;}
-.controls{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
-.controls select,.controls input[type=text]{padding:7px 10px;border-radius:8px;border:1.5px solid #ddd;font-size:13px;cursor:pointer;background:#fff;}
-.controls select:focus,.controls input:focus{outline:none;border-color:#40916c;}
-.dl-btn{padding:7px 14px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;}
-.dl-csv{background:#e8f5e9;color:#1b4332;}
-.dl-xlsx{background:#e3f2fd;color:#1565c0;}
-.dl-btn:hover{filter:brightness(.94);}
-.count-badge{margin-left:auto;font-size:12px;color:#888;}
-.table-wrap{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:auto;max-height:68vh;}
-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;}
-th{background:#f0f7f4;padding:8px 10px;text-align:left;font-size:11px;color:#444;border-bottom:2px solid #dde9e5;position:sticky;top:0;z-index:1;}
-td{padding:7px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
-tr:hover td{background:#f9fdf9;}
-.tag{display:inline-block;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:600;}
-.t-otuk{background:#ff6b35;color:#fff;}
-.t-yes{background:#e8f5e9;color:#2e7d32;}
-.t-no{background:#f5f5f5;color:#bbb;}
-.no-data{padding:40px;text-align:center;color:#bbb;font-size:13px;}
-@media(max-width:768px){.controls{flex-direction:column;align-items:stretch;}}
+body{font-family:'Inter','Noto Sans KR','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
+header{background:var(--hd);color:#fff;}
+.hd-in{max-width:1400px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.hd-brand{display:flex;align-items:center;gap:14px;}
+.hd-logo{width:40px;height:40px;border-radius:12px;background:var(--lime);display:flex;align-items:center;justify-content:center;flex:none;}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.02em;}
+.hd-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#B9CFC3;margin-top:4px;}
+.hd-meta b{color:#fff;font-weight:600;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.back-btn:hover{background:rgba(255,255,255,.08);}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 32px 40px;}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto;}
+.tab-btn{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:12px 12px 11px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap;}
+.tab-btn.active{color:var(--hd);font-weight:800;border-bottom-color:var(--hd);}
+.tab-btn span{font-size:12.5px;color:var(--ink3);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums;}
+.controls{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.controls select,.controls input[type=text]{padding:8px 10px;border-radius:8px;border:1px solid #D5DBD4;font:inherit;font-size:13px;cursor:pointer;background:#fff;color:var(--ink);}
+.controls select:focus,.controls input:focus{outline:2px solid var(--pri);outline-offset:1px;}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid #D5DBD4;background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);}
+.dl-xlsx{background:var(--ink);border-color:var(--ink);color:#fff;}
+.dl-btn:hover{filter:brightness(.96);}
+.count-badge{margin-left:auto;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;}
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:68vh;}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+th{background:var(--sub);padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:var(--ink3);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle;}
+tr:hover td{background:#F7FAF6;}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.t-otuk{background:#FFEDE3;color:#C2410C;}
+.t-yes{background:#E5F3EA;color:#1F6F4A;}
+.t-no{background:var(--chip);color:var(--ink3);}
+.no-data{padding:40px;text-align:center;color:var(--ink3);font-size:13px;}
+@media(max-width:768px){.hd-in{padding:14px 16px;}.wrap{padding:16px 12px 32px;}.controls{flex-direction:column;align-items:stretch;}.count-badge{margin-left:0;}}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>📦 Raw 데이터 다운로드</h1>
-    <p>기준: ${latestDate} &nbsp;|&nbsp; 스냅샷 ${snapCountLabel}행 &nbsp;|&nbsp; 변동 ${chgCountLabel}행</p>
+  <div class="hd-in">
+    <div class="hd-brand">
+      <div class="hd-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F3D2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
+      <div>
+        <h1>Raw 데이터 다운로드</h1>
+        <div class="hd-meta"><span>기준 <b>${latestDate}</b></span><span>스냅샷 <b>${snapCountLabel}</b>행</span><span>변동 <b>${chgCountLabel}</b>행</span></div>
+      </div>
+    </div>
+    <a href="index.html" class="back-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>대시보드</a>
   </div>
-  <a href="index.html" class="back-btn">← 대시보드</a>
 </header>
 
 <div class="wrap">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('snapshots',this)">📋 Raw Snapshots (${snapCountLabel}행)</button>
-    <button class="tab-btn" onclick="switchTab('changes',this)">📈 Daily Changes (${chgCountLabel}행)</button>
-    <button class="tab-btn" onclick="switchTab('otuk',this)">🔥 오특 상품만</button>
+    <button class="tab-btn active" onclick="switchTab('snapshots',this)">Raw Snapshots<span>${snapCountLabel}행</span></button>
+    <button class="tab-btn" onclick="switchTab('changes',this)">Daily Changes<span>${chgCountLabel}행</span></button>
+    <button class="tab-btn" onclick="switchTab('otuk',this)">오특 상품만</button>
   </div>
 
   <div class="controls" id="ctrl-snapshots">
@@ -1263,21 +1275,21 @@ tr:hover td{background:#f9fdf9;}
     <select id="snap-cat" onchange="renderTable()"><option value="">모든 카테고리</option>${catOptions}</select>
     <input id="snap-q" type="text" placeholder="브랜드 / 상품명 검색..." oninput="renderTable()" style="min-width:180px;">
     <span class="count-badge" id="snap-count"></span>
-    <button class="dl-btn dl-csv" onclick="downloadCSV('snapshots')">📥 CSV</button>
-    <button class="dl-btn dl-xlsx" onclick="downloadExcel('snapshots')">📊 Excel</button>
+    <button class="dl-btn dl-csv" onclick="downloadCSV('snapshots')">CSV</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel('snapshots')">Excel</button>
   </div>
   <div class="controls" id="ctrl-changes" style="display:none;">
     <select id="chg-date" onchange="renderTable()"><option value="">모든 날짜</option>${dateOptions}</select>
     <input id="chg-q" type="text" placeholder="브랜드 검색..." oninput="renderTable()" style="min-width:180px;">
     <span class="count-badge" id="chg-count"></span>
-    <button class="dl-btn dl-csv" onclick="downloadCSV('changes')">📥 CSV</button>
-    <button class="dl-btn dl-xlsx" onclick="downloadExcel('changes')">📊 Excel</button>
+    <button class="dl-btn dl-csv" onclick="downloadCSV('changes')">CSV</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel('changes')">Excel</button>
   </div>
   <div class="controls" id="ctrl-otuk" style="display:none;">
     <select id="otuk-cat" onchange="renderTable()"><option value="">모든 카테고리</option>${catOptions}</select>
     <span class="count-badge" id="otuk-count"></span>
-    <button class="dl-btn dl-csv" onclick="downloadCSV('otuk')">📥 CSV</button>
-    <button class="dl-btn dl-xlsx" onclick="downloadExcel('otuk')">📊 Excel</button>
+    <button class="dl-btn dl-csv" onclick="downloadCSV('otuk')">CSV</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel('otuk')">Excel</button>
   </div>
 
   <div class="table-wrap" id="table-area"><p class="no-data">로딩 중...</p></div>
