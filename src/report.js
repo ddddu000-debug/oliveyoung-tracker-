@@ -205,7 +205,10 @@ async function generateReport() {
   const dataHtml = buildDataHtml(snaps, changes);
   const dataPath = process.env.DATA_PAGE_PATH || path.join('..', 'data.html');
   fs.writeFileSync(dataPath, dataHtml, 'utf8');
-  console.log(`  ✅ 데이터 페이지 생성: ${dataPath}`);
+  const dataMB = Buffer.byteLength(dataHtml, 'utf8') / 1024 / 1024;
+  console.log(`  ✅ 데이터 페이지 생성: ${dataPath} (${dataMB.toFixed(1)}MB)`);
+  // GitHub는 100MB 넘는 파일을 거부함 → 미리 경고
+  if (dataMB > 80) console.warn(`::warning::data.html 이 ${dataMB.toFixed(1)}MB 입니다. 100MB를 넘으면 대시보드 배포가 실패합니다.`);
 }
 
 function buildHtml(D) {
@@ -1250,6 +1253,35 @@ refreshBrandList();
 }
 
 // ── Raw 데이터 페이지 생성 ─────────────────────────────────────────────
+// ── Raw 데이터 페이지용 압축 직렬화 ───────────────────────────────
+// 표·다운로드에 쓰는 열만 남기고, 행을 [값, 값, ...] 배열로 담는다.
+// 상품 URL은 추적 파라미터를 버리고 goodsNo만 남긴다(페이지에서 다시 붙임).
+const SNAP_KEYS = [
+  'snapshot_date', 'category', 'rank', 'brand_name_raw', 'product_name_raw',
+  'list_price', 'sale_price', 'price_discount_amount', 'price_discount_rate',
+  'badges', 'has_otuk', 'is_sold_out', 'product_url',
+];
+const CHG_KEYS = [
+  'snapshot_date', 'brand_key', 'today_rank', 'yesterday_rank', 'rank_change',
+  'today_sale_price', 'yesterday_sale_price', 'price_change', 'price_change_rate',
+  'is_new_entry', 'is_reentry', 'is_price_changed',
+];
+const GOODS_URL_PREFIX = 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=';
+
+function shortGoodsUrl(url) {
+  const m = /[?&]goodsNo=([A-Za-z0-9]+)/.exec(url || '');
+  return m ? m[1] : url;
+}
+
+function compactJson(rows, keys) {
+  const packed = rows.map(r => keys.map(k => {
+    const v = r[k] === undefined ? null : r[k];
+    return k === 'product_url' && v ? shortGoodsUrl(v) : v;
+  }));
+  // 상품명에 '</script>' 같은 문자열이 있어도 스크립트가 끊기지 않도록 '<' 이스케이프
+  return JSON.stringify(packed).replace(/</g, '\\u003c');
+}
+
 function buildDataHtml(snaps, changes) {
   const allDates   = [...new Set(snaps.map(r => r.snapshot_date))].sort();
   const categories = [...new Set(snaps.map(r => r.category))];
@@ -1355,8 +1387,17 @@ tr:hover td{background:#F7FAF6;}
 </div>
 
 <script>
-const SNAPS   = ${JSON.stringify(snaps)};
-const CHANGES = ${JSON.stringify(changes)};
+// 파일 크기를 줄이기 위해 표에 쓰는 열만, 키 없이 배열로 담고 브라우저에서 객체로 되돌림
+// (GitHub 파일 한도 100MB를 넘어 2026-12-07부터 배포가 막혔던 문제 대응)
+const SNAP_KEYS = ${JSON.stringify(SNAP_KEYS)};
+const CHG_KEYS  = ${JSON.stringify(CHG_KEYS)};
+const GOODS_URL = ${JSON.stringify(GOODS_URL_PREFIX)};
+function unpack(rows, keys) {
+  return rows.map(a => { const o = {}; keys.forEach((k, i) => { o[k] = a[i]; }); return o; });
+}
+const SNAPS = unpack(${compactJson(snaps, SNAP_KEYS)}, SNAP_KEYS);
+SNAPS.forEach(r => { if (r.product_url && !/^https?:/.test(r.product_url)) r.product_url = GOODS_URL + r.product_url; });
+const CHANGES = unpack(${compactJson(changes, CHG_KEYS)}, CHG_KEYS);
 const CAT_LABELS = ${JSON.stringify(catLabels)};
 
 const SNAP_COLS = [
